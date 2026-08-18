@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Getasil Calculator V2</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #eaf3ff;
+    padding: 20px;
+}
+
+.app {
+    width: 430px;
+    max-width: 100%;
+    background: #ffffff;
+    border-radius: 26px;
+    padding: 22px;
+    box-shadow: 0 18px 50px rgba(0, 60, 130, 0.20);
+    border: 1px solid #d5e6fa;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 16px;
+}
+
+.brand {
+    color: #0866d6;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    color: #71849a;
+    font-size: 11px;
+    letter-spacing: 1.7px;
+    margin-top: 5px;
+    text-transform: uppercase;
+}
+
+/* Mode buttons */
+
+.mode-bar {
+    display: flex;
+    background: #edf5ff;
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 14px;
+}
+
+.mode-button {
+    flex: 1;
+    height: 38px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: #52708f;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.mode-button.active {
+    background: #0866d6;
+    color: white;
+}
+
+/* Display */
+
+.display {
+    background: #0b1f38;
+    color: white;
+    border-radius: 17px;
+    min-height: 115px;
+    padding: 17px;
+    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    text-align: right;
+    overflow: hidden;
+}
+
+.previous {
+    color: #8ca8c7;
+    font-size: 14px;
+    min-height: 22px;
+    margin-bottom: 6px;
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+.current {
+    color: white;
+    font-size: 35px;
+    font-weight: 600;
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+/* Scientific buttons */
+
+.scientific-buttons {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.scientific-buttons button {
+    height: 43px;
+    border: none;
+    border-radius: 10px;
+    background: #dcecff;
+    color: #0755ad;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.scientific-buttons button:hover {
+    background: #c9e1fb;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Main buttons */
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+}
+
+button {
+    height: 57px;
+    border: none;
+    border-radius: 13px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.12s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.04);
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+.number {
+    background: #edf5ff;
+    color: #12395f;
+}
+
+.operator {
+    background: #d7eaff;
+    color: #0866d6;
+}
+
+.function {
+    background: #c6defa;
+    color: #0755ad;
+    font-size: 15px;
+}
+
+.clear {
+    background: #ffe4e4;
+    color: #c62828;
+}
+
+.equals {
+    background: #0866d6;
+    color: white;
+}
+
+.zero {
+    grid-column: span 2;
+}
+
+/* History */
+
+.history {
+    margin-top: 17px;
+    border-top: 1px solid #dce8f5;
+    padding-top: 14px;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 9px;
+}
+
+.history-title {
+    color: #234766;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.clear-history {
+    border: none;
+    background: transparent;
+    color: #0866d6;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.history-list {
+    max-height: 125px;
+    overflow-y: auto;
+}
+
+.history-item {
+    background: #f4f8fd;
+    border-radius: 9px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    color: #46617c;
+    font-size: 12px;
+}
+
+.history-empty {
+    color: #9aabba;
+    font-size: 12px;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 15px;
+    color: #91a1b2;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+/* Mobile */
+
+@media (max-width: 450px) {
+
+    body {
+        padding: 10px;
+    }
+
+    .app {
+        padding: 15px;
+        border-radius: 21px;
+    }
+
+    .brand {
+        font-size: 25px;
+    }
+
+    button {
+        height: 53px;
+    }
+
+    .current {
+        font-size: 30px;
+    }
+
+    .scientific-buttons button {
+        height: 40px;
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <div class="header">
+        <div class="brand">GETASIL</div>
+        <div class="subtitle">Professional Scientific Calculator</div>
+    </div>
+
+    <!-- Mode -->
+
+    <div class="mode-bar">
+        <button id="basicMode"
+                class="mode-button active"
+                onclick="setMode('basic')">
+            BASIC
+        </button>
+
+        <button id="scientificMode"
+                class="mode-button"
+                onclick="setMode('scientific')">
+            SCIENTIFIC
+        </button>
+    </div>
+
+    <!-- Display -->
+
+    <div class="display">
+
+        <div class="previous" id="previous"></div>
+
+        <div class="current" id="display">
+            0
+        </div>
+
+    </div>
+
+    <!-- Scientific buttons -->
+
+    <div id="scientificPanel"
+         class="scientific-buttons hidden">
+
+        <button onclick="scientificFunction('sin')">
+            sin
+        </button>
+
+        <button onclick="scientificFunction('cos')">
+            cos
+        </button>
+
+        <button onclick="scientificFunction('tan')">
+            tan
+        </button>
+
+        <button onclick="scientificFunction('sqrt')">
+            √
+        </button>
+
+        <button onclick="scientificFunction('square')">
+            x²
+        </button>
+
+        <button onclick="scientificFunction('log')">
+            log
+        </button>
+
+        <button onclick="scientificFunction('ln')">
+            ln
+        </button>
+
+        <button onclick="chooseOperator('^')">
+            xʸ
+        </button>
+
+        <button onclick="appendConstant('π')">
+            π
+        </button>
+
+        <button onclick="toggleAngleMode()"
+                id="angleButton">
+            DEG
+        </button>
+
+        <button onclick="appendParenthesis('(')">
+            (
+        </button>
+
+        <button onclick="appendParenthesis(')')">
+            )
+        </button>
+
+        <button onclick="scientificFunction('inverse')">
+            1/x
+        </button>
+
+        <button onclick="scientificFunction('factorial')">
+            x!
+        </button>
+
+        <button onclick="scientificFunction('abs')">
+            |x|
+        </button>
+
+    </div>
+
+    <!-- Main buttons -->
+
+    <div class="buttons">
+
+        <button class="clear"
+                onclick="clearCalculator()">
+            AC
+        </button>
+
+        <button class="function"
+                onclick="deleteNumber()">
+            DEL
+        </button>
+
+        <button class="function"
+                onclick="percentage()">
+            %
+        </button>
+
+        <button class="operator"
+                onclick="chooseOperator('÷')">
+            ÷
+        </button>
+
+
+        <button class="number"
+                onclick="appendNumber('7')">
+            7
+        </button>
+
+        <button class="number"
+                onclick="appendNumber('8')">
+            8
+        </button>
+
+        <button class="number"
+                onclick="appendNumber('9')">
+            9
+        </button>
+
+        <button class="operator"
+                onclick="chooseOperator('×')">
+            ×
+        </button>
+
+
+        <button class="number"
+                onclick="appendNumber('4')">
+            4
+        </button>
+
+        <button class="number"
+                onclick="appendNumber('5')">
+            5
+        </button>
+
+        <button class="number"
+                onclick="appendNumber('6')">
+            6
+        </button>
+
+        <button class="operator"
+                onclick="chooseOperator('-')">
+            −
+        </button>
+
+
+        <button class="number"
+                onclick="appendNumber('1')">
+            1
+        </button>
+
+        <button class="number"
+                onclick="appendNumber('2')">
+            2
+        </button>
+
+        <button class="number"
+                onclick="appendNumber('3')">
+            3
+        </button>
+
+        <button class="operator"
+                onclick="chooseOperator('+')">
+            +
+        </button>
+
+
+        <button class="number zero"
+                onclick="appendNumber('0')">
+            0
+        </button>
+
+        <button class="number"
+                onclick="appendDecimal()">
+            .
+        </button>
+
+        <button class="equals"
+                onclick="calculate()">
+            =
+        </button>
+
+    </div>
+
+
+    <!-- History -->
+
+    <div class="history">
+
+        <div class="history-header">
+
+            <div class="history-title">
+                Calculation History
+            </div>
+
+            <button class="clear-history"
+                    onclick="clearHistory()">
+                Clear
+            </button>
+
+        </div>
+
+        <div id="historyList"
+             class="history-list">
+
+            <div class="history-empty">
+                No calculations yet.
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="footer">
+        GETASIL CALCULATOR • V2.0
+    </div>
+
+</div>
+
+
+<script>
+
+let currentNumber = "0";
+let previousNumber = "";
+let operator = null;
+let shouldResetDisplay = false;
+
+let angleMode = "DEG";
+
+let calculationHistory = [];
+
+const display =
+    document.getElementById("display");
+
+const previousDisplay =
+    document.getElementById("previous");
+
+const scientificPanel =
+    document.getElementById("scientificPanel");
+
+
+/* =========================
+   DISPLAY
+========================= */
+
+function updateDisplay() {
+
+    display.textContent = currentNumber;
+
+    if (previousNumber && operator) {
+
+        previousDisplay.textContent =
+            previousNumber + " " + operator;
+
+    } else {
+
+        previousDisplay.textContent = "";
+    }
+}
+
+
+/* =========================
+   MODES
+========================= */
+
+function setMode(mode) {
+
+    const basicButton =
+        document.getElementById("basicMode");
+
+    const scientificButton =
+        document.getElementById("scientificMode");
+
+    if (mode === "scientific") {
+
+        scientificPanel.classList.remove("hidden");
+
+        scientificButton.classList.add("active");
+
+        basicButton.classList.remove("active");
+
+    } else {
+
+        scientificPanel.classList.add("hidden");
+
+        basicButton.classList.add("active");
+
+        scientificButton.classList.remove("active");
+    }
+}
+
+
+/* =========================
+   NUMBERS
+========================= */
+
+function appendNumber(number) {
+
+    if (currentNumber === "Error") {
+        currentNumber = "0";
+    }
+
+    if (shouldResetDisplay) {
+
+        currentNumber = number;
+
+        shouldResetDisplay = false;
+
+    } else if (currentNumber === "0") {
+
+        currentNumber = number;
+
+    } else {
+
+        currentNumber += number;
+    }
+
+    updateDisplay();
+}
+
+
+/* =========================
+   DECIMAL
+========================= */
+
+function appendDecimal() {
+
+    if (shouldResetDisplay) {
+
+        currentNumber = "0.";
+
+        shouldResetDisplay = false;
+
+        updateDisplay();
+
+        return;
+    }
+
+    if (!currentNumber.includes(".")) {
+
+        currentNumber += ".";
+    }
+
+    updateDisplay();
+}
+
+
+/* =========================
+   OPERATORS
+========================= */
+
+function chooseOperator(selectedOperator) {
+
+    if (currentNumber === "Error") {
+        return;
+    }
+
+    if (operator !== null &&
+        !shouldResetDisplay) {
+
+        calculate();
+    }
+
+    previousNumber = currentNumber;
+
+    operator = selectedOperator;
+
+    shouldResetDisplay = true;
+
+    updateDisplay();
+}
+
+
+/* =========================
+   CALCULATE
+========================= */
+
+function calculate() {
+
+    if (operator === null ||
+        shouldResetDisplay) {
+
+        return;
+    }
+
+    const first =
+        parseFloat(previousNumber);
+
+    const second =
+        parseFloat(currentNumber);
+
+    let result;
+
+
+    if (operator === "+") {
+
+        result = first + second;
+
+    } else if (operator === "-") {
+
+        result = first - second;
+
+    } else if (operator === "×") {
+
+        result = first * second;
+
+    } else if (operator === "÷") {
+
+        if (second === 0) {
+
+            showError("Cannot divide by zero");
+
+            return;
+        }
+
+        result = first / second;
+
+    } else if (operator === "^") {
+
+        result = Math.pow(first, second);
+    }
+
+
+    result =
+        Math.round(result * 100000000) / 100000000;
+
+
+    const expression =
+        previousNumber +
+        " " +
+        operator +
+        " " +
+        currentNumber;
+
+
+    addHistory(
+        expression + " = " + result
+    );
+
+
+    currentNumber =
+        result.toString();
+
+    previousNumber = "";
+
+    operator = null;
+
+    shouldResetDisplay = true;
+
+    updateDisplay();
+}
+
+
+/* =========================
+   CLEAR
+========================= */
+
+function clearCalculator() {
+
+    currentNumber = "0";
+
+    previousNumber = "";
+
+    operator = null;
+
+    shouldResetDisplay = false;
+
+    updateDisplay();
+}
+
+
+/* =========================
+   DELETE
+========================= */
+
+function deleteNumber() {
+
+    if (shouldResetDisplay ||
+        currentNumber === "Error") {
+
+        currentNumber = "0";
+
+        shouldResetDisplay = false;
+
+    } else if (currentNumber.length === 1) {
+
+        currentNumber = "0";
+
+    } else {
+
+        currentNumber =
+            currentNumber.slice(0, -1);
+    }
+
+    updateDisplay();
+}
+
+
+/* =========================
+   PERCENTAGE
+========================= */
+
+function percentage() {
+
+    if (currentNumber === "Error") {
+        return;
+    }
+
+    currentNumber =
+        (parseFloat(currentNumber) / 100)
+        .toString();
+
+    updateDisplay();
+}
+
+
+/* =========================
+   CONSTANTS
+========================= */
+
+function appendConstant(constant) {
+
+    if (constant === "π") {
+
+        if (currentNumber === "0" ||
+            shouldResetDisplay) {
+
+            currentNumber =
+                Math.PI.toString();
+
+            shouldResetDisplay = false;
+
+        } else {
+
+            currentNumber += Math.PI;
+        }
+    }
+
+    updateDisplay();
+}
+
+
+/* =========================
+   PARENTHESES
+========================= */
+
+function appendParenthesis(value) {
+
+    if (shouldResetDisplay) {
+
+        currentNumber = value;
+
+        shouldResetDisplay = false;
+
+    } else if (currentNumber === "0") {
+
+        currentNumber = value;
+
+    } else {
+
+        currentNumber += value;
+    }
+
+    updateDisplay();
+}
+
+
+/* =========================
+   ANGLE MODE
+========================= */
+
+function toggleAngleMode() {
+
+    if (angleMode === "DEG") {
+
+        angleMode = "RAD";
+
+    } else {
+
+        angleMode = "DEG";
+    }
+
+    document.getElementById("angleButton")
+        .textContent = angleMode;
+}
+
+
+/* =========================
+   SCIENTIFIC FUNCTIONS
+========================= */
+
+function scientificFunction(type) {
+
+    let number =
+        parseFloat(currentNumber);
+
+    if (isNaN(number)) {
+
+        showError("Invalid number");
+
+        return;
+    }
+
+    let result;
+
+
+    if (type === "sqrt") {
+
+        if (number < 0) {
+
+            showError("Invalid square root");
+
+            return;
+        }
+
+        result = Math.sqrt(number);
+
+    }
+
+
+    else if (type === "square") {
+
+        result = Math.pow(number, 2);
+
+    }
+
+
+    else if (type === "inverse") {
+
+        if (number === 0) {
+
+            showError("Cannot divide by zero");
+
+            return;
+        }
+
+        result = 1 / number;
+
+    }
+
+
+    else if (type === "abs") {
+
+        result = Math.abs(number);
+
+    }
+
+
+    else if (type === "factorial") {
+
+        if (number < 0 ||
+            !Number.isInteger(number)) {
+
+            showError(
+                "Factorial needs a whole number"
+            );
+
+            return;
+        }
+
+        if (number > 170) {
+
+            showError(
+                "Number too large"
+            );
+
+            return;
+        }
+
+        result = factorial(number);
+
+    }
+
+
+    else if (type === "log") {
+
+        if (number <= 0) {
+
+            showError(
+                "Invalid logarithm"
+            );
+
+            return;
+        }
+
+        result = Math.log10(number);
+
+    }
+
+
+    else if (type === "ln") {
+
+        if (number <= 0) {
+
+            showError(
+                "Invalid logarithm"
+            );
+
+            return;
+        }
+
+        result = Math.log(number);
+
+    }
+
+
+    else if (type === "sin") {
+
+        result =
+            Math.sin(toRadians(number));
+
+    }
+
+
+    else if (type === "cos") {
+
+        result =
+            Math.cos(toRadians(number));
+
+    }
+
+
+    else if (type === "tan") {
+
+        result =
+            Math.tan(toRadians(number));
+
+    }
+
+
+    result =
+        Math.round(result * 100000000) / 100000000;
+
+
+    addHistory(
+        type +
+        "(" +
+        number +
+        ") = " +
+        result
+    );
+
+
+    currentNumber =
+        result.toString();
+
+    shouldResetDisplay = true;
+
+    updateDisplay();
+}
+
+
+/* =========================
+   FACTORIAL
+========================= */
+
+function factorial(number) {
+
+    let result = 1;
+
+    for (let i = 2; i <= number; i++) {
+
+        result *= i;
+    }
+
+    return result;
+}
+
+
+/* =========================
+   DEGREES / RADIANS
+========================= */
+
+function toRadians(number) {
+
+    if (angleMode === "DEG") {
+
+        return number * Math.PI / 180;
+    }
+
+    return number;
+}
+
+
+/* =========================
+   ERROR
+========================= */
+
+function showError(message) {
+
+    currentNumber = "Error";
+
+    previousNumber = "";
+
+    operator = null;
+
+    shouldResetDisplay = true;
+
+    updateDisplay();
+
+    setTimeout(() => {
+
+        if (currentNumber === "Error") {
+
+            currentNumber = "0";
+
+            updateDisplay();
+        }
+
+    }, 1800);
+}
+
+
+/* =========================
+   HISTORY
+========================= */
+
+function addHistory(text) {
+
+    calculationHistory.unshift(text);
+
+    if (calculationHistory.length > 20) {
+
+        calculationHistory.pop();
+    }
+
+    renderHistory();
+}
+
+
+function renderHistory() {
+
+    const list =
+        document.getElementById("historyList");
+
+
+    if (calculationHistory.length === 0) {
+
+        list.innerHTML =
+            '<div class="history-empty">' +
+            'No calculations yet.' +
+            '</div>';
+
+        return;
+    }
+
+
+    list.innerHTML =
+        calculationHistory
+        .map(item =>
+            '<div class="history-item">' +
+            item +
+            '</div>'
+        )
+        .join("");
+}
+
+
+function clearHistory() {
+
+    calculationHistory = [];
+
+    renderHistory();
+}
+
+
+/* =========================
+   KEYBOARD
+========================= */
+
+document.addEventListener(
+    "keydown",
+    function(event) {
+
+        const key = event.key;
+
+
+        if (!isNaN(key)) {
+
+            appendNumber(key);
+
+        }
+
+
+        else if (key === ".") {
+
+            appendDecimal();
+
+        }
+
+
+        else if (key === "+") {
+
+            chooseOperator("+");
+
+        }
+
+
+        else if (key === "-") {
+
+            chooseOperator("-");
+
+        }
+
+
+        else if (key === "*") {
+
+            chooseOperator("×");
+
+        }
+
+
+        else if (key === "/") {
+
+            chooseOperator("÷");
+
+        }
+
+
+        else if (key === "^") {
+
+            chooseOperator("^");
+
+        }
+
+
+        else if (
+            key === "Enter" ||
+            key === "="
+        ) {
+
+            calculate();
+
+        }
+
+
+        else if (key === "Backspace") {
+
+            deleteNumber();
+
+        }
+
+
+        else if (key === "Escape") {
+
+            clearCalculator();
+
+        }
+
+
+        else if (key === "%") {
+
+            percentage();
+
+        }
+
+    }
+);
+
+
+/* Start calculator */
+
+updateDisplay();
+
+</script>
+
+</body>
+</html>
